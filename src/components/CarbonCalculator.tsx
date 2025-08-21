@@ -149,53 +149,61 @@ export const CarbonCalculator: React.FC = () => {
 
         {/* --- RESULT DISPLAY --- */}
         {result && (
-          <div className="mt-8 bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-xl p-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Calculation Result</h3>
-            
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              {/* Display main metrics */}
-              <MetricBox label="Dish" value={result.dish ?? 'N/A'} icon={<Leaf />} />
-              <MetricBox label="Servings" value={submittedServings} icon={<Calculator />} />
-              <MetricBox label="Total CO₂ (kg)" value={result.estimated_carbon_kg ?? 0} icon={<TrendingUp />} />
-              <MetricBox label="Water (liters)" value={result.waterPrint ?? 0} icon={<Droplet />} />
-            </div>
+          <>
+            {(!result.ingredients || result.ingredients.length === 0) && result.estimated_carbon_kg === 0 ? (
+              <div className="mt-6 bg-yellow-100 border border-yellow-300 text-yellow-800 px-4 py-3 rounded-lg">
+                <strong>Info:</strong> Such inputs are not allowed.
+              </div>
+            ) : (
+              <div className="mt-8 bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-xl p-6">
+                <h3 className="text-xl font-semibold text-gray-900 mb-4">Calculation Result</h3>
+                
+                <div className="grid grid-cols-2 gap-4 mb-6">
+                  {/* Display main metrics */}
+                  <MetricBox label="Dish" value={result.dish ?? 'N/A'} icon={<Leaf />} />
+                  <MetricBox label="Servings" value={submittedServings} icon={<Calculator />} />
+                  <MetricBox label="Total CO₂ (kg)" value={result.estimated_carbon_kg ?? 0} icon={<TrendingUp />} />
+                  <MetricBox label="Water (liters)" value={result.waterPrint ?? 0} icon={<Droplet />} />
+                </div>
 
-            <div>
-              <h4 className="text-lg font-semibold text-gray-800 mb-3">Ingredient Breakdown (CO₂ kg)</h4>
-              
-              {(() => {
-                // Find the highest carbon value to set the 100% mark for the progress bars.
-                // Fallback to 1 to avoid division by zero errors if ingredients are missing.
-                const maxCarbon = Math.max(
-                  ...result.ingredients?.map(ing => ing.carbon_kg) ?? [0], 1
-                );
+                <div>
+                  <h4 className="text-lg font-semibold text-gray-800 mb-3">Ingredient Breakdown (CO₂ kg)</h4>
+                  
+                  {(() => {
+                    // Find the highest carbon value to set the 100% mark for the progress bars.
+                    // Fallback to 1 to avoid division by zero errors if ingredients are missing.
+                    const maxCarbon = Math.max(
+                      ...result.ingredients?.map(ing => ing.carbon_kg) ?? [0], 1
+                    );
 
-                return (
-                  <ul className="space-y-4">
-                    {(result.ingredients ?? []).map((ingredient, index) => {
-                      // Calculate the width of the bar as a percentage of the max value.
-                      const percentage = maxCarbon > 0 ? (ingredient.carbon_kg / maxCarbon) * 100 : 0;
+                    return (
+                      <ul className="space-y-4">
+                        {(result.ingredients ?? []).map((ingredient, index) => {
+                          // Calculate the width of the bar as a percentage of the max value.
+                          const percentage = maxCarbon > 0 ? (ingredient.carbon_kg / maxCarbon) * 100 : 0;
 
-                      return (
-                        <li key={index}>
-                          <div className="flex justify-between items-center mb-1.5">
-                            <span className="text-gray-700">{ingredient.name}</span>
-                            <span className="font-bold text-gray-900">{ingredient.carbon_kg} kg</span>
-                          </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2.5">
-                            <div
-                              className="bg-emerald-600 h-2.5 rounded-full transition-all duration-500 ease-out"
-                              style={{ width: `${percentage}%` }}
-                            ></div>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                );
-              })()}
-            </div>
-          </div>
+                          return (
+                            <li key={index}>
+                              <div className="flex justify-between items-center mb-1.5">
+                                <span className="text-gray-700">{ingredient.name}</span>
+                                <span className="font-bold text-gray-900">{ingredient.carbon_kg} kg</span>
+                              </div>
+                              <div className="w-full bg-gray-200 rounded-full h-2.5">
+                                <div
+                                  className="bg-emerald-600 h-2.5 rounded-full transition-all duration-500 ease-out"
+                                  style={{ width: `${percentage}%` }}
+                                ></div>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    );
+                  })()}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

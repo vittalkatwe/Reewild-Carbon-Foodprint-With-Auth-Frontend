@@ -14,6 +14,7 @@ export const VerifyPage = () => {
   const handleVerify = async (otp) => {
     const success = await verify(email, otp);
     if (success) {
+      alert('Account verified successfully!');
       navigate('/login');
     }
   };
